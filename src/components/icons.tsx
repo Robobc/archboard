@@ -1,0 +1,57 @@
+import {
+  AppWindow, Bot, Braces, Brain, CloudLightning, DatabaseZap, Droplets, HardDrive, IdCard, Key, Layers, LockKeyhole, Mail, Plug, Router, Search, ShipWheel, SquareTerminal,
+  Activity, BrainCircuit, Cable, Container, Database, Gauge, Globe, Inbox, KeyRound, Megaphone, Package,
+  Server, ShieldCheck, Signpost, Split, SquareFunction, Table, Users, Waypoints, Webhook, Workflow, Zap,
+  Cpu, RadioTower,
+  type LucideIcon,
+} from "lucide-react";
+
+const MAP: Record<string, LucideIcon> = {
+  "iot-devices": Cpu,
+  "iot-core": RadioTower,
+  users: Users,
+  route53: Signpost,
+  cloudfront: Globe,
+  waf: ShieldCheck,
+  apigw: Webhook,
+  alb: Split,
+  lambda: SquareFunction,
+  ecs: Container,
+  ec2: Server,
+  sqs: Inbox,
+  sns: Megaphone,
+  eventbridge: Waypoints,
+  kinesis: Activity,
+  sfn: Workflow,
+  dynamodb: Table,
+  rds: Database,
+  rdsproxy: Cable,
+  elasticache: Zap,
+  s3: Package,
+  cognito: KeyRound,
+  bedrock: BrainCircuit,
+  cloudwatch: Gauge,
+  "agentcore-runtime": Bot,
+  "agentcore-gateway": Plug,
+  "agentcore-memory": Brain,
+  "agentcore-identity": IdCard,
+  "agentcore-code": SquareTerminal,
+  "agentcore-browser": AppWindow,
+  secrets: LockKeyhole,
+  kms: Key,
+  firehose: Droplets,
+  aoss: Search,
+  eks: ShipWheel,
+  nat: Router,
+  ses: Mail,
+  appsync: Braces,
+  dsql: DatabaseZap,
+  "elasticache-serverless": CloudLightning,
+  efs: HardDrive,
+  msk: Layers,
+};
+
+export function ServiceIcon({ type, size = 16 }: { type: string; size?: number }) {
+  const I = MAP[type] ?? Server;
+  return <I size={size} strokeWidth={1.5} aria-hidden="true" />;
+}

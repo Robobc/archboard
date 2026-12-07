@@ -1,0 +1,3 @@
+Vendored from https://github.com/aws/agent-toolkit-for-aws (plugins/aws-core/skills/aws-well-architected-review)
+Commit: 1e9bf89382d46cb833588a1d3d28ef8959358666
+License: Apache-2.0 (see LICENSE and NOTICE). Files are unmodified.

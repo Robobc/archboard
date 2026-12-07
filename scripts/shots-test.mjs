@@ -1,0 +1,33 @@
+// Visual QA of the Deploy test views: deploy a template, run load, then each view.
+import puppeteer from "puppeteer-core";
+import { mkdirSync } from "node:fs";
+const out = "/tmp/archboard-shots"; mkdirSync(out, { recursive: true });
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME, args: ["--no-sandbox"], defaultViewport: { width: 1600, height: 1000 } });
+const page = await browser.newPage();
+const errors = []; page.on("pageerror", (e) => errors.push(String(e))); page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const click = async (sel, text) => { const ok = await page.evaluate((sel, text) => { const el = [...document.querySelectorAll(sel)].find((e) => e.textContent.trim().startsWith(text) && !e.disabled); if (el) { el.click(); return true; } return false; }, sel, text); if (!ok) { console.log("errors", errors); throw new Error(`no ${sel} ${text}`); } };
+const until = async (fn, ms = 60000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await page.evaluate(fn)) return; await wait(400); } throw new Error("timeout " + fn); };
+await page.goto("http://127.0.0.1:5317/", { waitUntil: "networkidle0" });
+await page.evaluate(() => localStorage.clear()); await page.goto("http://127.0.0.1:5317/#deploy", { waitUntil: "networkidle0" });
+await click("button", "Templates"); await wait(100); await click(".menu-item", process.env.TEMPLATE ?? "Serverless API"); await wait(600);
+await until(() => [...document.querySelectorAll(".dock button")].some((b) => b.textContent.includes("Deploy to emulator") && !b.disabled));
+await click(".dock button", "Deploy to emulator");
+await until(() => !!document.querySelector(".deploy-summary"));
+await click(".dock-tabs .tab", "Load test"); await wait(500);
+await page.evaluate(() => { const set = (n, v) => { const el = document.querySelector(`input[name=${n}]`); const s = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; s.call(el, v); el.dispatchEvent(new Event("input", { bubbles: true })); }; set("rps", "120"); set("seconds", "12"); set("fail", "5"); });
+await click(".test-form button", "Start load"); await wait(7000);
+await page.screenshot({ path: `${out}/t1-load-running.png` });
+await until(() => [...document.querySelectorAll(".test-form button")].some((b) => b.textContent.includes("Start load")), 40000); await wait(500);
+await page.screenshot({ path: `${out}/t2-load-done.png` });
+await click(".dock-tabs .tab", "Logs"); await wait(3500); await page.screenshot({ path: `${out}/t3-logs.png` });
+await click(".dock-tabs .tab", "Traces"); await wait(3500); await page.screenshot({ path: `${out}/t4-traces.png` });
+await click(".dock-tabs .tab", "Metrics"); await wait(4500); await page.screenshot({ path: `${out}/t5-metrics.png` });
+await click(".dock-tabs .tab", "Fault tests"); await wait(500);
+await page.evaluate(() => [...document.querySelectorAll(".fault")].forEach((f) => { const b = [...f.querySelectorAll("button")].find((x) => x.textContent.includes("Run")); b && !b.disabled && b.click(); }));
+await until(() => document.querySelectorAll(".verdict").length >= 2, 120000); await wait(1000);
+try { await until(() => document.querySelectorAll(".verdict").length >= 3, 90000); } catch {}
+await page.screenshot({ path: `${out}/t6-faults.png` });
+await click(".dock button", "Tear down"); await until(() => /Removed|left/.test(document.querySelector(".deploy-summary")?.textContent ?? ""), 120000);
+console.log("summary", await page.evaluate(() => document.querySelector(".deploy-summary")?.textContent), "errors", errors.length ? errors.slice(0, 4) : "none");
+await browser.close();
