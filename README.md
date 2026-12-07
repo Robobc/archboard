@@ -9,9 +9,9 @@
   <img alt="License" src="https://img.shields.io/badge/license-MIT--0-868e96">
 </p>
 
-<p align="center"><img src="docs/hero.png" alt="Archboard simulating an e-commerce backend under a traffic spike" width="900"></p>
+<p align="center"><img src="docs/demo.gif" alt="Archboard demo: load a template, simulate a spike, apply an Advisor fix, deploy to the AWS Emulator, trace and tear down" width="900"></p>
 
-<p align="center"><b><a href="docs/demo.mp4">▶ Watch the 1-minute demo</a></b></p>
+<p align="center"><sub>One minute, real app, no cuts. <a href="docs/demo.mp4">Full-quality MP4</a> · <a href="docs/hero.png">Screenshot</a></sub></p>
 
 Most architecture diagrams are drawings. Archboard turns yours into evidence. It knows each service's documented
 quotas, capacity and prices, so it can tell you **which service fails first, at what load, and what the fix costs**
